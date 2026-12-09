@@ -43,6 +43,6 @@ ENV HOST=0.0.0.0 \
 EXPOSE 6767
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:6767/health || exit 1
+    CMD curl -f http://localhost:6767/api/health || exit 1
 
 ENTRYPOINT ["/app/server"]

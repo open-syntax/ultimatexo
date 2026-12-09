@@ -5,6 +5,5 @@
 /server/ @ahmed-mekky
 
 /.github/ @open-syntax
-/caddy/ @ahmed-mekky
 /docker-compose.yml @ahmed-mekky
 **/Dockerfile @ahmed-mekky

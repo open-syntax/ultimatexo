@@ -14,7 +14,7 @@ use ultimatexo_core::{BotLevel, GetRoomQuery, RoomInfo, RoomType};
 
 #[utoipa::path(
     get,
-    path = "/rooms",
+    path = "/api/rooms",
     params(
         ("name" = Option<String>, Query, description = "Optional room name filter")
     ),
@@ -39,7 +39,7 @@ pub async fn get_rooms(
 
 #[utoipa::path(
     get,
-    path = "/room/{room_id}",
+    path = "/api/room/{room_id}",
     params(
         ("room_id" = String, Path, description = "The unique identifier of the room")
     ),
@@ -62,7 +62,7 @@ pub async fn get_room(
 
 #[utoipa::path(
     post,
-    path = "/rooms",
+    path = "/api/rooms",
     request_body = RoomInfo,
     responses(
         (status = 200, description = "Room created successfully", body = inline(Object), example = json!({"room_id": "123567"})),
@@ -160,7 +160,7 @@ pub async fn client_error(
 
 #[utoipa::path(
     get,
-    path = "/health",
+    path = "/api/health",
     responses(
         (status = 200, description = "Server is healthy", body = inline(Object))
     ),

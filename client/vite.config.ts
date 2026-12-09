@@ -205,7 +205,6 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: `http://${apiUri}:${apiPort}`,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ""),
           configure: (proxy, _options) => {
             proxy.on("error", (err, _req, _res) => {
               console.log("API proxy error", err);

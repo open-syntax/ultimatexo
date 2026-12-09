@@ -7,10 +7,6 @@ updates:
       day: "monday"
       time: "03:00"
     open-pull-requests-limit: 10
-    reviewers:
-      - "omarisadev"
-    assignees:
-      - "omarisadev"
     commit-message:
       prefix: "chore(client)"
       include: "scope"
@@ -85,19 +81,6 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/server"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:00"
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "chore(docker)"
-    labels:
-      - "dependencies"
-      - "docker"
-
-  - package-ecosystem: "docker"
-    directory: "/caddy"
     schedule:
       interval: "weekly"
       day: "monday"

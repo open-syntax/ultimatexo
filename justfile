@@ -176,53 +176,6 @@ audit:
     cd {{server_dir}} && cargo audit
 
 # ============================================================================
-# Docker Operations
-# ============================================================================
-
-[doc("Build Docker images locally")]
-docker-build:
-    @echo "🐳 Building Docker images..."
-    docker build -t ultimatexo-client:local ./{{client_dir}}
-    docker build -t ultimatexo-server:local ./{{server_dir}}
-
-[doc("Start Docker Compose services")]
-docker-up:
-    @echo "🐳 Starting Docker services..."
-    docker compose up -d
-
-[doc("Stop Docker Compose services")]
-docker-down:
-    @echo "🐳 Stopping Docker services..."
-    docker compose down
-
-[doc("Restart Docker services")]
-docker-restart: docker-down docker-up
-
-[doc("Show Docker logs")]
-docker-logs:
-    docker compose logs -f
-
-[doc("Show running containers")]
-docker-ps:
-    docker compose ps
-
-# ============================================================================
-# Local Deployment Testing
-# ============================================================================
-
-[doc("Test deployment locally")]
-deploy-local: docker-build
-    @echo "🚀 Testing local deployment..."
-    @echo "Starting services..."
-    docker compose -f docker-compose.yml up -d
-    @echo "Waiting for services to be healthy..."
-    @sleep 10
-    @echo "Running health checks..."
-    @curl -f http://localhost/api/health || echo "❌ API health check failed"
-    @curl -f http://localhost/ || echo "❌ Client health check failed"
-    @echo "✅ Local deployment test complete!"
-
-# ============================================================================
 # Cleaning
 # ============================================================================
 
@@ -236,14 +189,8 @@ server-clean:
     @echo "🧹 Cleaning server..."
     cd {{server_dir}} && cargo clean
 
-[doc("Clean Docker resources")]
-docker-clean:
-    @echo "🧹 Cleaning Docker resources..."
-    docker system prune -f
-    docker volume prune -f
-
 [doc("Clean all build artifacts")]
-clean: client-clean server-clean docker-clean
+clean: client-clean server-clean
 
 # ============================================================================
 # CI/CD Helpers
@@ -283,7 +230,7 @@ bump-version VERSION:
 [doc("Check service health")]
 health-check:
     @echo "🏥 Checking service health..."
-    @curl -f http://localhost:6767/health && echo "✅ Server is healthy" || echo "❌ Server is unhealthy"
+    @curl -f http://localhost:6767/api/health && echo "✅ Server is healthy" || echo "❌ Server is unhealthy"
     @curl -f http://localhost:5173/ && echo "✅ Client is healthy" || echo "❌ Client is unhealthy"
 
 # ============================================================================
@@ -320,10 +267,7 @@ git-setup:
 # ============================================================================
 
 [doc("Quick start (install, build, and run)")]
-quick-start: install build docker-build docker-up
-    @echo "✅ Quick start complete!"
-    @echo "🌐 Client: http://localhost"
-    @echo "🔌 Server: http://localhost/api"
+quick-start: install build dev
 
 # ============================================================================
 # Status and Help
