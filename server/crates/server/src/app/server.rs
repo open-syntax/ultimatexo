@@ -70,7 +70,9 @@ fn build_router(state: Arc<AppState>) -> Router {
         .route("/client-error", post(client_error))
         .route("/health", get(health_check));
     let ws_routes = Router::new().route("/{room_id}", get(websocket_handler));
-    let app = Router::new().merge(api_routes).nest("/ws", ws_routes);
+    let app = Router::new()
+        .nest("/api", api_routes)
+        .nest("/ws", ws_routes);
 
     #[cfg(debug_assertions)]
     let app =

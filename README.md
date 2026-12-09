@@ -1,7 +1,6 @@
 # UltimateXO 🎯
 
 [![CI Status](https://github.com/open-syntax/ultimatexo/workflows/CI/badge.svg)](https://github.com/open-syntax/ultimatexo/actions/workflows/ci.yml)
-[![Build Status](https://github.com/open-syntax/ultimatexo/workflows/Build%20%26%20Publish/badge.svg)](https://github.com/open-syntax/ultimatexo/actions/workflows/build.yml)
 [![License](https://img.shields.io/github/license/open-syntax/ultimatexo)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -32,7 +31,7 @@ Each move sends your opponent to a specific sub-board, creating a mix of local t
 
 * **Frontend:** Vite, React, TypeScript, HeroUI, pnpm
 * **Backend:** Rust, axum, Tokio
-* **Infra:** Docker, Caddy, Cloudflare, GitHub Actions
+* **Infra:** Docker, Caddy, Cloudflare, Mun
 
 ## Getting Started 🚀
 
@@ -58,13 +57,6 @@ Run:
 just dev
 # Client: http://localhost:5173
 # Server: http://localhost:6767
-```
-
-### Using Docker
-
-```bash
-just docker-build
-just docker-up
 ```
 
 ## How to Play 🎮

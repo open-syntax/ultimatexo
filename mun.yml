@@ -1,0 +1,47 @@
+api_version: 1
+name: ultimatexo
+repo: open-syntax/ultimatexo
+registry: ghcr.io/open-syntax
+
+network: {subnet: 172.29.0.0/24}
+logging: {driver: json-file, max_size: 10m, max_files: 3}
+
+build:
+  components:
+    ultimatexo-server: {context: server, dockerfile: server/Dockerfile, ignore: [server/target, server/.env]}
+    ultimatexo-client: {context: client, dockerfile: client/Dockerfile, ignore: [client/node_modules, client/dist]}
+
+services:
+
+  server:
+    image: {component: ultimatexo-server}
+    env: [server/app.env.mun]
+    memory: {default: 1g}
+    healthcheck: {test: [CMD, curl, -f, "http://127.0.0.1:6767/api/health"], interval: 30s, timeout: 10s, retries: 3}
+    extra:
+      read_only: true
+      tmpfs: [/tmp]
+      security_opt: ["no-new-privileges:true"]
+      cap_drop: [ALL]
+      cap_add: [NET_BIND_SERVICE]
+
+  client:
+    image: {component: ultimatexo-client}
+    memory: {default: 256m}
+    healthcheck: {test: [CMD, wget, -qO-, "http://127.0.0.1/"], interval: 30s, timeout: 10s, retries: 3}
+
+caddy:
+  service: caddy
+  env_file: env.mun
+  env: [SITE_ADDRESS, ACME_EMAIL, CLOUDFLARE_API_TOKEN]
+  routes:
+    - {match: "/api/*", upstream: "server:6767"}
+    - {match: "/ws", upstream: "server:6767"}
+    - {match: "/ws/*", upstream: "server:6767"}
+    - {upstream: "client:80"}
+
+health_order: [server, client]
+deploy_policy: manual
+
+proxies:
+  - {domain_env: SITE_ADDRESS, default: ultimatexo.com}
