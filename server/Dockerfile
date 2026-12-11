@@ -20,7 +20,7 @@ COPY . .
 RUN cargo build --release --bin server && \
     strip /app/target/release/server
 
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 RUN apk add --no-cache curl ca-certificates
 
