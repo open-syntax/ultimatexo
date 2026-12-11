@@ -35,7 +35,7 @@
     "@heroui/use-disclosure": "^2.2.19",
     "@heroui/use-theme": "2.1.10",
     "@react-aria/visually-hidden": "3.9.1",
-    "@react-types/shared": "3.37.0",
+    "@react-types/shared": "3.37.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "canvas-confetti": "^1.9.4",
@@ -43,10 +43,10 @@
     "framer-motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router-dom": "^7.18.5",
+    "react-router-dom": "^7.18.7",
     "tailwind-variants": "4.0.2",
     "tailwindcss": "4.3.5",
-    "ws": "^8.23.0",
+    "ws": "^8.23.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
