@@ -1,10 +1,12 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
-import { Spinner } from "@heroui/spinner";
 
 import { BackgroundEffects } from "@/components/background-effects";
+import IndexPage from "@/pages/index";
 
-const IndexPage = lazy(() => import("@/pages/index"));
+// The landing page renders on first paint for most visitors, so it is bundled
+// with the entry instead of behind a lazy() boundary. That removes the blank
+// screen and spinner that used to show while its chunk was fetched.
 const RoomsPage = lazy(() => import("@/pages/rooms"));
 const RoomPage = lazy(() => import("@/pages/room"));
 const CreateRoom = lazy(() => import("@/pages/createRoom"));
@@ -14,8 +16,8 @@ const NotFoundPage = lazy(() => import("@/pages/notFound"));
 
 function LoadingFallback() {
   return (
-    <div className="flex h-screen items-center justify-center">
-      <Spinner size="lg" />
+    <div aria-busy="true" className="flex h-dvh items-center justify-center">
+      <span className="animate-pulse-dot size-2 rounded-full bg-blue-500" />
     </div>
   );
 }

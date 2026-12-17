@@ -184,10 +184,18 @@ export default defineConfig(({ mode }) => {
       target: "es2020",
       rollupOptions: {
         output: {
+          // Only the runtimes every route shares get a fixed chunk. Lumping all
+          // of node_modules into one "vendor" chunk made the landing page
+          // download every dependency in the app, including @heroui/button and
+          // canvas-confetti, which only the game routes use. Anything not
+          // matched here stays with the route chunk that imports it.
           manualChunks(id) {
-            if (id.includes("node_modules")) {
-              return "vendor";
-            }
+            if (!id.includes("node_modules")) return;
+
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id))
+              return "react";
+            if (/[\\/]node_modules[\\/]react-router(-dom)?[\\/]/.test(id))
+              return "router";
           },
         },
       },

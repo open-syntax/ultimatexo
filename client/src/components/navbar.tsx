@@ -1,11 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { tv } from "tailwind-variants";
-import { AnimatePresence, motion } from "framer-motion";
 
 import { siteConfig } from "@/config/site";
 import { ThemeSwitch } from "@/components/theme-switch";
-import { SettingsModal } from "@/components/settings-modal";
 import {
   DiscordIcon,
   GithubIcon,
@@ -14,6 +12,15 @@ import {
   Logo,
 } from "@/components/icons";
 import { TooltipIcon } from "@/components/ui/tooltip-icon";
+
+// Imported on first use. A static import put HeroUI's modal, switch and button
+// components on the critical path of every page, for a dialog most visits
+// never open.
+const SettingsModal = lazy(() =>
+  import("@/components/settings-modal").then((mod) => ({
+    default: mod.SettingsModal,
+  })),
+);
 
 const navbarStyles = tv({
   slots: {
@@ -55,7 +62,14 @@ const navbarStyles = tv({
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Stays true after the first open so the modal keeps its closing animation.
+  const [isSettingsLoaded, setIsSettingsLoaded] = useState(false);
   const location = useLocation();
+
+  const openSettings = () => {
+    setIsSettingsLoaded(true);
+    setIsSettingsOpen(true);
+  };
 
   const isActiveRoute = (href: string) => {
     if (href === "/") {
@@ -147,7 +161,7 @@ export const Navbar = () => {
           <button
             aria-label="Settings"
             className={iconButton()}
-            onClick={() => setIsSettingsOpen(true)}
+            onClick={openSettings}
           >
             <SettingsIcon size={20} />
           </button>
@@ -161,7 +175,7 @@ export const Navbar = () => {
         <button
           aria-label="Settings"
           className={mobileIconButton()}
-          onClick={() => setIsSettingsOpen(true)}
+          onClick={openSettings}
         >
           <SettingsIcon size={18} />
         </button>
@@ -205,69 +219,70 @@ export const Navbar = () => {
       </div>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            animate={{ opacity: 1, y: 0 }}
-            className={mobileMenu()}
-            exit={{ opacity: 0, y: -8 }}
-            initial={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            <nav className="flex flex-col gap-2 p-4">
-              {siteConfig.navMenuItems.map((item) => (
-                <Link
-                  key={item.href}
-                  className={mobileNavLink({
-                    isActive: isActiveRoute(item.href),
-                  })}
-                  to={item.href}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="mt-2 flex gap-2 border-t border-slate-200 pt-2 dark:border-white/5">
-                <Link
-                  className={mobileSocialLink()}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  to={siteConfig.links.discord}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <DiscordIcon size={18} />
-                  <span className="text-sm">Discord</span>
-                </Link>
-                <Link
-                  className={mobileSocialLink()}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  to={siteConfig.links.github}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <GithubIcon size={18} />
-                  <span className="text-sm">GitHub</span>
-                </Link>
-                <Link
-                  className={mobileSocialLink()}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  to={siteConfig.links.sponsor}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <CoffeeIcon size={18} />
-                  <span className="text-sm">Support</span>
-                </Link>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        aria-hidden={!isMenuOpen}
+        className={`${mobileMenu()} transition-all duration-200 ease-out ${
+          isMenuOpen
+            ? "visible translate-y-0 opacity-100"
+            : "invisible -translate-y-2 opacity-0"
+        }`}
+      >
+        <nav className="flex flex-col gap-2 p-4">
+          {siteConfig.navMenuItems.map((item) => (
+            <Link
+              key={item.href}
+              className={mobileNavLink({
+                isActive: isActiveRoute(item.href),
+              })}
+              to={item.href}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="mt-2 flex gap-2 border-t border-slate-200 pt-2 dark:border-white/5">
+            <Link
+              className={mobileSocialLink()}
+              rel="noopener noreferrer"
+              target="_blank"
+              to={siteConfig.links.discord}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <DiscordIcon size={18} />
+              <span className="text-sm">Discord</span>
+            </Link>
+            <Link
+              className={mobileSocialLink()}
+              rel="noopener noreferrer"
+              target="_blank"
+              to={siteConfig.links.github}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <GithubIcon size={18} />
+              <span className="text-sm">GitHub</span>
+            </Link>
+            <Link
+              className={mobileSocialLink()}
+              rel="noopener noreferrer"
+              target="_blank"
+              to={siteConfig.links.sponsor}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <CoffeeIcon size={18} />
+              <span className="text-sm">Support</span>
+            </Link>
+          </div>
+        </nav>
+      </div>
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
+      {isSettingsLoaded && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+          />
+        </Suspense>
+      )}
     </header>
   );
 };

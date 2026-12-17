@@ -6,6 +6,47 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
     />
+    <!-- Painted before the stylesheet and app load, so the first frame is the
+         app background instead of browser white. -->
+    <style>
+      html {
+        background-color: #f8fafc;
+        color-scheme: light;
+      }
+      html,
+      body {
+        color: #0f172a;
+      }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background-color: #050810;
+          color-scheme: dark;
+        }
+        html,
+        body {
+          color: #e2e8f0;
+        }
+      }
+      html.light {
+        background-color: #f8fafc;
+        color-scheme: light;
+      }
+      html.light,
+      html.light body {
+        color: #0f172a;
+      }
+      html.dark {
+        background-color: #050810;
+        color-scheme: dark;
+      }
+      html.dark,
+      html.dark body {
+        color: #e2e8f0;
+      }
+    </style>
+    <!-- Restores the persisted theme before paint. Separate file because the
+         CSP only permits same-origin scripts, not inline ones. -->
+    <script src="/theme-init.js"></script>
     <link rel="manifest" href="/manifest.json" />
     <title>
       UltimateXO - Play Ultimate Tic-Tac-Toe Online | Free Multiplayer Game
