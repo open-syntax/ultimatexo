@@ -40,6 +40,7 @@ jobs:
     outputs:
       server: ${{ steps.filter.outputs.server }}
       client: ${{ steps.filter.outputs.client }}
+      infra: ${{ steps.filter.outputs.infra }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -198,7 +199,8 @@ jobs:
   docker-build:
     name: Docker Build (${{ matrix.component }})
     runs-on: ubuntu-latest
-    needs: [lint, test, security]
+    needs: [changes, lint, test]
+    if: ${{ needs.changes.outputs.server == 'true' || needs.changes.outputs.client == 'true' || needs.changes.outputs.infra == 'true' || github.event_name == 'workflow_dispatch' }}
     strategy:
       fail-fast: false
       matrix:

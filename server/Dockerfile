@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM lukemathwalker/cargo-chef:latest-rust-alpine3.24 AS chef
+FROM lukemathwalker/cargo-chef:latest-rust-alpine3.25 AS chef
 RUN apk add --no-cache musl-dev pkgconf openssl-dev perl
 WORKDIR /app
 
@@ -20,7 +20,7 @@ COPY . .
 RUN cargo build --release --bin server && \
     strip /app/target/release/server
 
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 RUN apk add --no-cache curl ca-certificates
 
